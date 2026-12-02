@@ -105,6 +105,19 @@ function trackAudio(outDir, index, mood, duration, model) {
   return file;
 }
 
+// The card lives next to its own cover.png and track-N.mp3, and is usually opened
+// straight from that folder. So unlike a fully inlined card it must be allowed to
+// load sibling files ('self' plus the file: scheme); nothing else, anywhere.
+const CARD_CSP = [
+  "default-src 'none'",
+  "style-src 'unsafe-inline'",
+  "img-src 'self' file: data:",
+  "media-src 'self' file: data:",
+  "connect-src 'none'",
+  "form-action 'none'",
+  "base-uri 'none'",
+].join("; ");
+
 function releaseCard(outDir, plan, cover, audio, idea, hint) {
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -123,6 +136,8 @@ function releaseCard(outDir, plan, cover, audio, idea, hint) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${CARD_CSP}">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(plan.title)} — ${esc(idea)}</title>
 <style>
